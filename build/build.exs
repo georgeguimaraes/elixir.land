@@ -2,7 +2,7 @@
 #
 #     elixir build/build.exs
 #
-# Steps: compile build/app.css with the Tailwind CLI (daisyUI comes from build/vendor), then put the CSS and the JSON data in build/data.json into the page.
+# Steps: compile build/app.css with the Tailwind CLI (daisyUI comes from build/vendor), then put the CSS and the JSON data in build/data.json into the page, and fill the company and country counts in the meta tags.
 # On the first run the script downloads the pinned Tailwind CLI to build/bin with curl and checks its SHA-256.
 # build/data.json comes from a private export script that lives with the private dataset, outside this repo.
 
@@ -25,6 +25,15 @@ defmodule Build do
           parts -> raise "#{marker} must occur once in atlas.src.html, found #{length(parts) - 1}"
         end
       end)
+
+    %{"rows" => rows, "countries" => countries, "generated" => generated} = :json.decode(data)
+    count = fn n -> n |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ",") end
+
+    page =
+      page
+      |> String.replace("__COMPANIES__", count.(length(rows)))
+      |> String.replace("__COUNTRIES__", count.(map_size(countries)))
+      |> String.replace("__GENERATED__", generated)
 
     File.write!(Path.join(here, "../index.html"), page)
     IO.puts("index.html: #{div(byte_size(page), 1024)} KB, CSS #{div(byte_size(css), 1024)} KB")
