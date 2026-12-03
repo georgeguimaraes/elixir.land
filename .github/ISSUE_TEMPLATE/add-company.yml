@@ -12,8 +12,6 @@ body:
         **Add Elixir to your job.** Edit your current job on LinkedIn, go to **Skills**, click **Add skill** and select **Elixir**. [Watch the 30-second video](https://elixir.land/#add-skill). A job title such as "Elixir Engineer", or Elixir in the job description, also counts. The words LiveView and Phoenix (the web framework) count like Elixir. Elixir in the headline, in the "About" section or as a skill that is not linked to a job does not count.
 
         Ask your team to do this first. Then send this issue, and we will scan again.
-
-        This issue is public. Send the company page only. Do not send links to personal profiles.
   - type: input
     id: linkedin
     attributes:
