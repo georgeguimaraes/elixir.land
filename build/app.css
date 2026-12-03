@@ -247,6 +247,7 @@ body {
   .method-text h3:not(:first-child) { margin-top: 1.75rem; }
   .method-text b { font-weight: 600; color: var(--ink); }
   .method-text > p { max-width: 40em; }
+  .method-text > p + p { margin-top: 0.75rem; }
   .method-text > ul {
     display: grid;
     max-width: 40em;

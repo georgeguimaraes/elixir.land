@@ -7,12 +7,11 @@ body:
       value: |
         We list a company when 2 or more people mention Elixir on a LinkedIn job experience at that company. We also list a company with 1 person who uses Elixir there today, when the company is not a freelance or consulting business of one person. A company with 0 or 1 employees must also sell a product.
 
-        **What counts on LinkedIn.** Elixir must be on the job at your company, in one of these places:
-        - A skill linked to the job. Edit the job on your profile, go to **Skills** and add **Elixir**. Or, in the **Skills** section of your profile, edit Elixir and select the job.
-        - The job title, for example "Elixir Engineer".
-        - The job description. The words LiveView and Phoenix (the web framework) in the title or the description count like Elixir.
+        **How we count.** We count only people who have Elixir on their job at the company on LinkedIn. We do not use numbers that companies send us, such as "we have 50 Elixir engineers". These numbers become old fast, and we cannot check them. LinkedIn jobs have dates, and people update them when they change jobs, so the count stays current.
 
-        Elixir in the headline, in the "About" section or as a skill that is not linked to a job does not count. We scan again after you send this issue, so ask your team to do this first.
+        **Add Elixir to your job.** Edit your current job on LinkedIn, go to **Skills**, click **Add skill** and select **Elixir**. [Watch the 30-second video](https://elixir.land/#add-skill). A job title such as "Elixir Engineer", or Elixir in the job description, also counts. The words LiveView and Phoenix (the web framework) count like Elixir. Elixir in the headline, in the "About" section or as a skill that is not linked to a job does not count.
+
+        Ask your team to do this first. Then send this issue, and we will scan again.
 
         This issue is public. Send the company page only. Do not send links to personal profiles.
   - type: input
