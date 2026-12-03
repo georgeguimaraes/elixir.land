@@ -232,7 +232,7 @@
             <li><b>Location, sector and company size</b> come from public company information.</li>
           </ul>
           <h3 class="heading-sm" id="add-skill">Add Elixir to your LinkedIn job</h3>
-          <video class="mb-4 aspect-video w-full max-w-[40em] rounded-box border border-line bg-surface" controls muted loop playsinline preload="none" poster="/elixir-skill.jpg" width="1920" height="1080" aria-label="Video: add Elixir as a skill on a LinkedIn job" data-track="method/skill-video"><source src="/elixir-skill.mp4" type="video/mp4"></video>
+          <video class="mb-4 aspect-video w-full max-w-[40em] rounded-box border border-line bg-surface" controls muted loop playsinline preload="none" poster="/elixir-skill.jpg" width="1920" height="1080" aria-label="Video: add Elixir as a skill on a LinkedIn job" id="skill-video"><source src="/elixir-skill.mp4" type="video/mp4"></video>
           <ol class="mb-4 grid max-w-[40em] list-decimal gap-1.5 pl-[1.2em]">
             <li>Open your LinkedIn profile and find your current job in <b>Experience</b>.</li>
             <li>Click the pencil icon on the job.</li>
@@ -1811,6 +1811,16 @@ const ATLAS = {"generated":"2026-12-03","countries":{"AE":"United Arab Emirates"
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-track]");
     if (a) track(`click/${a.dataset.track}`);
+  });
+
+  /* The skill video counts its first play and its first view to the end, once per page view each. */
+  const skillVideo = $("skill-video");
+  skillVideo.addEventListener("play", () => track("video/skill/play"), { once: true });
+  skillVideo.addEventListener("timeupdate", function ended() {
+    if (skillVideo.duration && skillVideo.currentTime >= skillVideo.duration - 1) {
+      track("video/skill/end");
+      skillVideo.removeEventListener("timeupdate", ended);
+    }
   });
 
   let qTimer, searchTimer;
