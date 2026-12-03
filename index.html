@@ -1510,7 +1510,7 @@ const ATLAS = {"generated":"2026-12-03","countries":{"AE":"United Arab Emirates"
     id: slug(r[0]) || "company-" + i,
     name: r[0], city: r[1], cc: r[2], country: COUNTRIES[r[2]] || "",
     site: r[3], url: r[4], sector: r[5], size: r[6],
-    teamAll: r[7], since: r[8], last: r[9], active: r[9] === NOW, teamNow: r[10], about: r[11], linkedin: r[12] ? `https://www.linkedin.com/company/${r[12]}/` : "", merged: r[13], rank: i
+    teamAll: r[7], since: r[8], last: r[9], active: r[9] === NOW, teamNow: r[10], about: r[11], linkedin: r[12] ? `https://www.linkedin.com/company/${r[12]}/` : "", merged: r[13]
   }));
   const byId = new Map(companies.map((c) => [c.id, c]));
 
@@ -1555,16 +1555,21 @@ const ATLAS = {"generated":"2026-12-03","countries":{"AE":"United Arab Emirates"
   }
   const filtered = (f, skip) => companies.filter((c) => matches(c, f, skip));
 
-  /* sort is "<key>-<asc|desc>". Ties keep the data order, which is the largest team all time first. */
+  /* sort is "<key>-<asc|desc>". Ties go through TIES in order, without the chosen key: largest team all time, largest team now, largest company, earliest adopter, name A to Z. */
+  const TIES = ["all-desc", "now-desc", "size-desc", "since-asc", "name-asc"];
   function sortList(list, sort) {
-    const [key, dir] = sort.split("-");
-    const value = SORTS[key].value;
-    const sign = dir === "asc" ? 1 : -1;
     const compare = (a, b) => (typeof a === "string" ? a.localeCompare(b) : a - b);
+    const keys = [sort, ...TIES.filter((t) => t.split("-")[0] !== sort.split("-")[0])].map((s) => {
+      const [key, dir] = s.split("-");
+      return { value: SORTS[key].value, sign: dir === "asc" ? 1 : -1 };
+    });
     return list.slice().sort((a, b) => {
-      const [va, vb] = [value(a), value(b)];
-      if (va === null || vb === null) return (va === null) - (vb === null) || a.rank - b.rank;
-      return sign * compare(va, vb) || a.rank - b.rank;
+      for (const { value, sign } of keys) {
+        const [va, vb] = [value(a), value(b)];
+        const d = va === null || vb === null ? (va === null) - (vb === null) : sign * compare(va, vb);
+        if (d) return d;
+      }
+      return 0;
     });
   }
 
