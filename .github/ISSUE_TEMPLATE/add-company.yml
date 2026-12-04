@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        We list a company when 2 or more people mention Elixir on a LinkedIn job experience at that company. We also list a company with 1 person who uses Elixir there today, when the company is not a freelance or consulting business of one person. A company with 0 or 1 employees must also sell a product.
+        We list a company when 2 or more people mention Elixir on a LinkedIn job experience at that company. We also list a company with 1 person who uses or used Elixir there, when the company is not a freelance or consulting business of one person. A company with 0 or 1 employees must also sell a product.
 
         **How we count.** We count only people who have Elixir on their job at the company on LinkedIn. We do not use numbers that companies send us, such as "we have 50 Elixir engineers". These numbers become old fast, and we cannot check them. LinkedIn jobs have dates, and people update them when they change jobs, so the count stays current.
 
