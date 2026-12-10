@@ -313,7 +313,9 @@ const ATLAS = /*__DATA__*/;
 </script>
 <script>
 (function () {
-  const COUNTRIES = ATLAS.countries;
+  /* Companies with no known country go in one "Unknown" group. ZZ is the ISO 3166 code for user-assigned use. */
+  const UNKNOWN = "ZZ";
+  const COUNTRIES = { ...ATLAS.countries, [UNKNOWN]: "Unknown" };
   const TEAM_ALL = ["Under 5", "5 to 9", "10 to 24", "25 to 49", "50 to 99", "100+"];
   const TEAM_NOW = ["0", "Under 5", "5 to 9", "10 to 24", "25 to 49", "50 to 99", "100+"];
   const SIZES = ["0-1", "2-10", "11-50", "51-200", "201-500", "501-1000", "1001-5000", "5001-10000", "10001+"];
@@ -352,7 +354,7 @@ const ATLAS = /*__DATA__*/;
   const slug = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const companies = ATLAS.rows.map((r, i) => ({
     id: slug(r[0]) || "company-" + i,
-    name: r[0], city: r[1], cc: r[2], country: COUNTRIES[r[2]] || "",
+    name: r[0], city: r[1], cc: r[2] || UNKNOWN, country: COUNTRIES[r[2]] || "",
     site: r[3], url: r[4], sector: r[5], size: r[6],
     teamAll: r[7], since: r[8], last: r[9], active: r[9] === NOW, teamNow: r[10], about: r[11], linkedin: r[12] ? `https://www.linkedin.com/company/${r[12]}/` : "", merged: r[13]
   }));
@@ -426,7 +428,7 @@ const ATLAS = /*__DATA__*/;
   /* Masthead */
   function renderFacts() {
     const active = companies.filter((c) => c.active).length;
-    const countries = new Set(companies.map((c) => c.cc).filter(Boolean)).size;
+    const countries = new Set(companies.map((c) => c.cc).filter((cc) => cc !== UNKNOWN)).size;
     $("facts").innerHTML = [
       [fmt(companies.length), "companies"],
       [fmt(active), "using Elixir today"],
@@ -437,7 +439,7 @@ const ATLAS = /*__DATA__*/;
   function renderBars() {
     const all = countBy(companies, "cc");
     const act = countBy(companies.filter((c) => c.active), "cc");
-    const top = [...all.entries()].sort((a, b) => b[1] - a[1]).slice(0, 9);
+    const top = [...all.entries()].filter(([cc]) => cc !== UNKNOWN).sort((a, b) => b[1] - a[1]).slice(0, 9);
     const max = top[0][1];
     $("bars").innerHTML = top.map(([cc, n]) => {
       const a = act.get(cc) || 0;
@@ -478,7 +480,7 @@ const ATLAS = /*__DATA__*/;
   function facetList(el, key, label, showAll, cap) {
     const counts = countBy(filtered(state, key === "cc" ? "country" : key), key);
     const totals = countBy(companies, key);
-    let keys = [...totals.keys()].sort((a, b) => (counts.get(b) || 0) - (counts.get(a) || 0) || (totals.get(b) - totals.get(a)));
+    let keys = [...totals.keys()].sort((a, b) => (a === UNKNOWN) - (b === UNKNOWN) || (counts.get(b) || 0) - (counts.get(a) || 0) || (totals.get(b) - totals.get(a)));
     if (!showAll) keys = keys.slice(0, cap);
     if (state[key] && !keys.includes(state[key])) keys.unshift(state[key]);
     el.innerHTML = keys.map((k) => {
@@ -508,7 +510,7 @@ const ATLAS = /*__DATA__*/;
   function rowHTML(c) {
     const open = state.open === c.id;
     const place = c.city || c.country;
-    const badge = c.cc ? `<span class="badge badge-outline badge-xs mr-1.5 font-mono">${c.cc}</span>` : "";
+    const badge = c.cc !== UNKNOWN ? `<span class="badge badge-outline badge-xs mr-1.5 font-mono">${c.cc}</span>` : "";
     const loc = badge + (place ? esc(place) : `<span class="text-faint">Unknown</span>`);
     const status = c.active
       ? `<span class="${STATUS}"><span class="${DOT_ACTIVE}"></span>In use now</span>`
@@ -594,7 +596,7 @@ const ATLAS = /*__DATA__*/;
     chipFacet($("f-team-now"), "teamNow", [6, 5, 4, 3, 2, 1], (v) => TEAM_NOW[v]);
     chipFacet($("f-team-all"), "teamAll", [5, 4, 3, 2, 1, 0], (v) => TEAM_ALL[v]);
     chipFacet($("f-size"), "size", SIZES.slice().reverse(), (v) => SIZE_LABEL[v]);
-    $("more-country").textContent = state.allCountries ? "Show fewer" : `Show all ${new Set(companies.map((c) => c.cc).filter(Boolean)).size} countries`;
+    $("more-country").textContent = state.allCountries ? "Show fewer" : `Show all ${new Set(companies.map((c) => c.cc).filter((cc) => cc !== UNKNOWN)).size} countries`;
     $("more-sector").textContent = state.allSectors ? "Show fewer" : "Show all sectors";
     const shown = list.slice(0, state.limit);
     $("rows").innerHTML = shown.length ? shown.map(rowHTML).join("") :
